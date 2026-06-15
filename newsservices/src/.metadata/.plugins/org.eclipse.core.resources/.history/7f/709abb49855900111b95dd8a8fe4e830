@@ -1,0 +1,73 @@
+package com.news.newsservices.service;
+
+import java.util.*;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import com.news.newsservices.entity.User;
+import com.news.newsservices.repository.UsersRepository;
+
+@Service
+public class UsersService {
+
+    @Autowired
+    private UsersRepository repo;
+
+    public User addUser(User user) {
+        return repo.save(user);
+    }
+
+    public List<User> getAllUsers() {
+        return repo.findAll();
+    }
+
+    public User getUserById(Long id) {
+        return repo.findById(id).orElse(null);
+    }
+
+    public String deleteUser(Long id) {
+        repo.deleteById(id);
+        return "User Deleted";
+    }
+
+    public User updateUserWithoutRole(Long id, User user) {
+
+        User existing = repo.findById(id).orElse(null);
+
+        if(existing != null) {
+            existing.setFullname(user.getFullname());
+            existing.setEmail(user.getEmail());
+            existing.setPassword(user.getPassword());
+            existing.setPhone(user.getPhone());
+
+            return repo.save(existing);
+        }
+
+        return null;
+    }
+
+    public Map<String, Object> login(String email, String password) {
+
+        Map<String, Object> map = new HashMap<>();
+
+        User user = repo.findByEmail(email);
+
+        if(user != null &&
+           user.getPassword().equals(password)) {
+
+            map.put("message", "Login Success");
+            map.put("user", user);
+
+        } else {
+
+            map.put("message", "Invalid Credentials");
+        }
+
+        return map;
+    }
+
+    public User register(User user) {
+        return repo.save(user);
+    }
+}

@@ -1,0 +1,63 @@
+package com.news.newsservices.controller;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.*;
+
+import com.news.newsservices.entity.User;
+import com.news.newsservices.service.UsersService;
+
+import java.util.List;
+import java.util.Map;
+
+@RestController
+@RequestMapping("/api")
+@CrossOrigin("*")
+public class UsersController {
+
+    @Autowired
+    private UsersService service;
+
+    // Add User
+    @PostMapping("/users/add")
+    public User addUser(@RequestBody User user) {
+        return service.addUser(user);
+    }
+
+    // Get All Users
+    @GetMapping("/users/all")
+    public List<User> getAllUsers() {
+        return service.getAllUsers();
+    }
+
+    // Get User By ID
+    @GetMapping("/users/{id}")
+    public User getUserById(@PathVariable Long id) {
+        return service.getUserById(id);
+    }
+
+    // Delete User
+    @DeleteMapping("/users/{id}")
+    public String deleteUser(@PathVariable Long id) {
+        return service.deleteUser(id);
+    }
+
+    // Update User
+    @PutMapping("/users/{id}")
+    public User updateUser(@PathVariable Long id,
+                           @RequestBody User user) {
+        return service.updateUserWithoutRole(id, user);
+    }
+
+    // Login
+    @PostMapping("/auth/signin")
+    public Map<String, Object> signin(@RequestBody User user) {
+        return service.login(user.getEmail(),
+                             user.getPassword());
+    }
+
+    // Register
+    @PostMapping("/auth/signup")
+    public User signup(@RequestBody User user) {
+        return service.register(user);
+    }
+}
